@@ -318,6 +318,79 @@ Expand each modality below to see a few example models for various use cases.
 
 </details>
 
+## Training Examples
+
+The repository includes training example scripts in the `examples/` directory for fine-tuning models on various tasks. Many scripts now support the standardized `--max-seq-len` flag to control maximum sequence length:
+
+**Causal Language Modeling:**
+```bash
+python examples/pytorch/language-modeling/run_clm.py \
+  --model_name_or_path gpt2 \
+  --dataset_name wikitext \
+  --dataset_config_name wikitext-2-raw-v1 \
+  --max_seq_len 512 \
+  --per_device_train_batch_size 4 \
+  --output_dir ./output-clm
+```
+
+**Text Classification (GLUE):**
+```bash
+python examples/pytorch/text-classification/run_glue.py \
+  --model_name_or_path bert-base-uncased \
+  --task_name mrpc \
+  --max_seq_len 128 \
+  --per_device_train_batch_size 32 \
+  --output_dir ./output-glue
+```
+
+For more examples and complete documentation, see the [examples directory](https://github.com/huggingface/transformers/tree/main/examples).
+
+## Mixed Precision Training (FP16)
+
+The training scripts support mixed precision training using FP16 (16-bit floating point) to reduce memory usage and speed up training. This is implemented using `torch.cuda.amp` (automatic mixed precision) which automatically handles:
+
+- **Autocast**: Automatically casts operations to lower precision where safe
+- **GradScaler**: Scales loss to prevent gradient underflow during backpropagation
+- **Checkpoint saving**: Saves and loads the scaler state with model checkpoints
+
+### Using FP16 Training
+
+Simply add the `--fp16` flag to any training command:
+
+**Causal Language Modeling with FP16:**
+```bash
+python examples/pytorch/language-modeling/run_clm.py \
+  --model_name_or_path gpt2 \
+  --dataset_name wikitext \
+  --dataset_config_name wikitext-2-raw-v1 \
+  --fp16 \
+  --per_device_train_batch_size 8 \
+  --do_train \
+  --output_dir ./output-clm-fp16
+```
+
+**Text Classification (GLUE) with FP16:**
+```bash
+python examples/pytorch/text-classification/run_glue.py \
+  --model_name_or_path bert-base-uncased \
+  --task_name mrpc \
+  --fp16 \
+  --per_device_train_batch_size 32 \
+  --do_train \
+  --output_dir ./output-glue-fp16
+```
+
+**Benefits:**
+- Reduced memory usage (~50% less GPU memory)
+- Faster training (up to 2-3x speedup on modern GPUs)
+- Minimal accuracy loss when properly implemented
+
+**Requirements:**
+- NVIDIA GPU with Tensor Cores (Volta architecture or newer recommended)
+- CUDA-enabled PyTorch installation
+
+**Note:** The HuggingFace Trainer class automatically handles all FP16 complexity internally when `fp16=True` is passed to `TrainingArguments`. This includes using `torch.cuda.amp.autocast()` for automatic mixed precision, `torch.cuda.amp.GradScaler()` for gradient scaling, and saving/loading the scaler state in checkpoints.
+
 ## Citation
 
 We now have a [paper](https://www.aclweb.org/anthology/2020.emnlp-demos.6/) you can cite for the 🤗 Transformers library:
