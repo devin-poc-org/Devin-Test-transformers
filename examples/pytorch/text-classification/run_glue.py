@@ -110,6 +110,16 @@ class DataTrainingArguments:
             )
         },
     )
+    max_seq_len: Optional[int] = field(
+        default=None,
+        metadata={
+            "help": (
+                "The maximum total input sequence length after tokenization. "
+                "This is an alias for --max-seq-length. If set, it will override the max_seq_length value."
+            )
+        },
+    )
+
     overwrite_cache: bool = field(
         default=False, metadata={"help": "Overwrite the cached preprocessed datasets or not."}
     )
@@ -158,6 +168,9 @@ class DataTrainingArguments:
     test_file: Optional[str] = field(default=None, metadata={"help": "A csv or a json file containing the test data."})
 
     def __post_init__(self):
+        if self.max_seq_len is not None:
+            self.max_seq_length = self.max_seq_len
+
         if self.task_name is not None:
             self.task_name = self.task_name.lower()
             if self.task_name not in task_to_keys:
