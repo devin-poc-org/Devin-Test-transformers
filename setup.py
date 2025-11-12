@@ -321,8 +321,9 @@ extras["testing"] = (
         "tensorboard",
         "pydantic",
         "sentencepiece",
-        "sacrebleu",  # needed in trainer tests, see references to `run_translation.py`
+        "sacrebleu",
         "libcst",
+        "torchcodec",
     )
     + extras["retrieval"]
     + extras["modelcreation"]
