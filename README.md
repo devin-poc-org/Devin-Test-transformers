@@ -318,6 +318,33 @@ Expand each modality below to see a few example models for various use cases.
 
 </details>
 
+## Training Examples
+
+The repository includes training example scripts in the `examples/` directory for fine-tuning models on various tasks. Many scripts now support the standardized `--max-seq-len` flag to control maximum sequence length:
+
+**Causal Language Modeling:**
+```bash
+python examples/pytorch/language-modeling/run_clm.py \
+  --model_name_or_path gpt2 \
+  --dataset_name wikitext \
+  --dataset_config_name wikitext-2-raw-v1 \
+  --max_seq_len 512 \
+  --per_device_train_batch_size 4 \
+  --output_dir ./output-clm
+```
+
+**Text Classification (GLUE):**
+```bash
+python examples/pytorch/text-classification/run_glue.py \
+  --model_name_or_path bert-base-uncased \
+  --task_name mrpc \
+  --max_seq_len 128 \
+  --per_device_train_batch_size 32 \
+  --output_dir ./output-glue
+```
+
+For more examples and complete documentation, see the [examples directory](https://github.com/huggingface/transformers/tree/main/examples).
+
 ## Citation
 
 We now have a [paper](https://www.aclweb.org/anthology/2020.emnlp-demos.6/) you can cite for the 🤗 Transformers library:

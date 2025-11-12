@@ -207,6 +207,16 @@ class DataTrainingArguments:
             )
         },
     )
+    max_seq_len: Optional[int] = field(
+        default=None,
+        metadata={
+            "help": (
+                "The maximum input sequence length after tokenization. "
+                "This is an alias for --block-size. If set, it will override the block_size value."
+            )
+        },
+    )
+
     overwrite_cache: bool = field(
         default=False, metadata={"help": "Overwrite the cached training and evaluation sets"}
     )
@@ -227,6 +237,9 @@ class DataTrainingArguments:
     def __post_init__(self):
         if self.streaming:
             require_version("datasets>=2.0.0", "The streaming feature requires `datasets>=2.0.0`")
+
+        if self.max_seq_len is not None:
+            self.block_size = self.max_seq_len
 
         if self.dataset_name is None and self.train_file is None and self.validation_file is None:
             raise ValueError("Need either a dataset name or a training/validation file.")
