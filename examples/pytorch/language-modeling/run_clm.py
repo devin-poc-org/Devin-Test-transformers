@@ -314,6 +314,24 @@ def main():
         f"Process rank: {training_args.local_process_index}, device: {training_args.device}, n_gpu: {training_args.n_gpu}, "
         + f"distributed training: {training_args.parallel_mode.value == 'distributed'}, 16-bits training: {training_args.fp16}"
     )
+    # FP16 Mixed Precision Training Implementation:
+    # When training_args.fp16=True, the HuggingFace Trainer automatically handles all FP16 complexity:
+    # 1. Autocast: Uses torch.cuda.amp.autocast() to automatically cast operations to fp16 where safe
+    # 2. GradScaler: Initializes torch.cuda.amp.GradScaler() to scale loss and prevent gradient underflow
+    # 3. Backward pass: Scales gradients before backward with scaler.scale(loss).backward()
+    # 4. Optimizer step: Unscales gradients with scaler.unscale_(optimizer) before stepping
+    # 5. Scaler update: Updates scaler state with scaler.step(optimizer) and scaler.update()
+    # 6. Checkpoint saving: Saves scaler state_dict in checkpoints for seamless training resumption
+    #
+    # Manual FP16 implementation equivalent code:
+    #   scaler = torch.cuda.amp.GradScaler()
+    #   for batch in dataloader:
+    #       with torch.cuda.amp.autocast():
+    #           outputs = model(**batch)
+    #           loss = outputs.loss
+    #       scaler.scale(loss).backward()
+    #       scaler.step(optimizer)
+    #       scaler.update()
     logger.info(f"Training/evaluation parameters {training_args}")
 
     # Set seed before initializing model.
