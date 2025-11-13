@@ -1,0 +1,49 @@
+# Python artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# Git
+.git/
+.github/
+.gitignore
+.gitattributes
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Documentation build artifacts
+docs/_build/
+docs/.buildinfo
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large model files and caches
+*.bin
+*.safetensors
+*.pt
+*.pth
+.cache/
+
+# Test outputs
+/tmp/
+*.log

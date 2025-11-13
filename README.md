@@ -318,6 +318,86 @@ Expand each modality below to see a few example models for various use cases.
 
 </details>
 
+## Docker Support
+
+The repository includes a Dockerfile for easy setup and testing in a containerized environment. This is useful for consistent development environments and CI/CD workflows.
+
+### Building the Docker Image
+
+Build the Docker image from the root of the repository:
+
+```bash
+docker build -t devin-test-transformers .
+```
+
+The build process will:
+- Install Python 3.12 and system dependencies (git, ffmpeg, audio/vision libraries)
+- Copy the repository code into the container
+- Install the transformers package with testing and PyTorch extras
+- Set up the environment for running tests and training scripts
+
+### Running the Docker Container
+
+**Interactive Shell:**
+```bash
+docker run -it devin-test-transformers
+```
+
+This gives you a bash shell inside the container where you can run any commands.
+
+**Run Tests:**
+```bash
+# Run all tests
+docker run devin-test-transformers pytest -q
+
+# Run specific test directory
+docker run devin-test-transformers pytest -q tests/utils/
+
+# Run with verbose output
+docker run devin-test-transformers pytest -v tests/
+```
+
+**Run Training Scripts:**
+```bash
+# Causal language modeling example
+docker run devin-test-transformers python examples/pytorch/language-modeling/run_clm.py \
+  --model_name_or_path gpt2 \
+  --dataset_name wikitext \
+  --dataset_config_name wikitext-2-raw-v1 \
+  --per_device_train_batch_size 4 \
+  --do_train \
+  --max_steps 100 \
+  --output_dir /tmp/test-clm
+
+# Text classification example
+docker run devin-test-transformers python examples/pytorch/text-classification/run_glue.py \
+  --model_name_or_path bert-base-uncased \
+  --task_name mrpc \
+  --do_train \
+  --max_steps 100 \
+  --per_device_train_batch_size 32 \
+  --output_dir /tmp/test-glue
+```
+
+**Mount Local Directory:**
+```bash
+# Mount your local code to work on changes inside the container
+docker run -it -v $(pwd):/workspace/transformers devin-test-transformers
+```
+
+### GPU Support
+
+The default Dockerfile uses CPU-only PyTorch. For GPU support, you can:
+
+1. Use the specialized GPU Dockerfiles in the `docker/` directory (e.g., `docker/transformers-pytorch-gpu/Dockerfile`)
+2. Install the NVIDIA Container Toolkit and use `--gpus all` flag when running:
+   ```bash
+   docker run --gpus all -it devin-test-transformers
+   ```
+
+For more specialized Docker images (TPU, XPU, AMD GPU, DeepSpeed, etc.), see the `docker/` directory.
+
+
 ## Citation
 
 We now have a [paper](https://www.aclweb.org/anthology/2020.emnlp-demos.6/) you can cite for the 🤗 Transformers library:
